@@ -66,13 +66,16 @@ class Detector:
     def score(self):
         if len(self.amps) < self.window:
             return None
+        # statistics.pstdev는 패킷당 ~5 ms라 RX 3대 × 100 Hz를 못 따라간다. 합으로 직접 계산
+        n = self.window
         cvs = []
         for col in zip(*self.amps):
-            m = statistics.fmean(col)
+            m = sum(col) / n
             # shortcut: 평균 진폭 < 1인 서브캐리어를 널로 본다. PC-18 고정 마스크로 교체 예정
             if m >= 1.0:
-                cvs.append(statistics.pstdev(col) / m)
-        return statistics.fmean(cvs) if cvs else 0.0
+                var = max(0.0, sum(x * x for x in col) / n - m * m)
+                cvs.append(math.sqrt(var) / m)
+        return sum(cvs) / len(cvs) if cvs else 0.0
 
     def update(self, t, amps):
         """진폭 벡터 하나를 넣고 (score, motion) 반환. calibration 중이면 motion=None."""
