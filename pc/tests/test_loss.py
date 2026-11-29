@@ -24,6 +24,9 @@ class LossTest(unittest.TestCase):
         # 보드가 재부팅하면 seq가 0부터 다시 시작: 손실로 세지 않는다
         self.assertEqual(self.feed([100, 101, 0, 1, 3]), (5, 1))
 
+    def test_reorder_not_double_counted(self):
+        self.assertEqual(self.feed([0, 1, 3, 2, 4]), (5, 0))
+
     def test_duplicate_not_counted(self):
         self.assertEqual(self.feed([0, 1, 1, 2]), (4, 0))
 

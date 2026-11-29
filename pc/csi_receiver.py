@@ -36,8 +36,11 @@ def amplitudes(vals):
     return [math.hypot(vals[i], vals[i + 1]) for i in range(0, len(vals), 2)]
 
 
+REORDER = 32  # seq가 이만큼 안쪽으로 줄면 늦게 온 패킷, 더 줄면 재부팅
+
+
 class LossCounter:
-    """RX별 seq 간격으로 손실을 센다 (PC-04). seq가 줄면 보드 재부팅으로 보고 다시 시작."""
+    """RX별 seq 간격으로 손실을 센다 (PC-04). 조금 줄면 늦게 도착, 크게 줄면 재부팅으로 보고 다시 시작."""
 
     def __init__(self):
         self.pkts = 0
@@ -48,6 +51,9 @@ class LossCounter:
         self.pkts += 1
         if self.last is not None and seq > self.last:
             self.lost += seq - self.last - 1
+        elif self.last is not None and self.last - REORDER < seq < self.last:
+            self.lost = max(0, self.lost - 1)  # 앞에서 손실로 센 패킷이 늦게 옴
+            return
         self.last = seq
 
 
@@ -69,7 +75,8 @@ class Detector:
         # statistics.pstdev는 패킷당 ~5 ms라 RX 3대 × 100 Hz를 못 따라간다. 합으로 직접 계산
         n = self.window
         cvs = []
-        for col in zip(*self.amps):
+        # 쌍 0, 1(서브캐리어 0, +1)은 first_word_invalid로 깨질 수 있어 뺀다 (PIPELINE.md §2.3)
+        for col in list(zip(*self.amps))[2:]:
             m = sum(col) / n
             # shortcut: 평균 진폭 < 1인 서브캐리어를 널로 본다. PC-18 고정 마스크로 교체 예정
             if m >= 1.0:
@@ -183,6 +190,9 @@ def selftest():
     for s in (0, 1, 2, 5, 6):
         lc.update(s)
     assert (lc.pkts, lc.lost) == (5, 2)
+    d = Detector(window=2)
+    d.amps.extend([[0.0, 99.0] + [10.0] * 62, [50.0, 1.0] + [10.0] * 62])
+    assert d.score() == 0.0  # 깨질 수 있는 쌍 0, 1은 점수에 안 들어감
     print(f"selftest ok (still fp={fp:.1%}, motion hit={hit:.1%})")
 
 

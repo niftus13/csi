@@ -172,7 +172,7 @@ CSI,<rx_id>,<seq>,<timestamp_us>,<rssi>,<channel>,<len>,<b0> <b1> ... <b(len-1)>
 | --- | --- | --- | --- | --- |
 | 0 | 고정 문자열 | text | 항상 `CSI` | CSI |
 | 1 | rx_id | int | RX 보드 번호 (Kconfig `RX id`) | 1 |
-| 2 | seq | uint32 | RX가 보낸 순번. 간격으로 손실을 셈 | 1024 |
+| 2 | seq | uint32 | RX가 받아들인 CSI의 순번(콜백에서 매김). 큐 넘침·전송 실패도 간격으로 보여 손실을 셈 | 1024 |
 | 3 | timestamp_us | uint32 | ESP32 로컬 시계(µs). 같은 RX 안에서만 의미 있음 | 51234567 |
 | 4 | rssi | int8 | 수신 세기(dBm) | -42 |
 | 5 | channel | uint8 | 수신 채널 | 6 |

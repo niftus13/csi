@@ -65,7 +65,7 @@ def main(argv=None):
     base = {rx: base_csi(rnd) for rx in rxs}
     seq = dict.fromkeys(rxs, 0)
     sent = dict.fromkeys(rxs, 0)
-    skipped = dict.fromkeys(rxs, 0)
+    last = dict.fromkeys(rxs, -1)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     dst = (args.host, args.port)
     t0 = time.time()
@@ -76,16 +76,17 @@ def main(argv=None):
             s = seq[rx]
             seq[rx] += 1
             if rnd.random() < args.loss:
-                skipped[rx] += 1
                 continue
             line = make_line(rx, s, frame(rnd, base[rx], moving), ts=int(el * 1e6) & 0xFFFFFFFF, rssi=-40 - rx)
             sock.sendto(line.encode(), dst)
             sent[rx] += 1
+            last[rx] = s
         n += 1
         time.sleep(max(0.0, t0 + n / args.rate - time.time()))
     sock.close()
     for rx in rxs:
-        print(f"rx{rx} sent={sent[rx]} skipped={skipped[rx]}")
+        # 마지막으로 보낸 seq 뒤의 건너뜀은 받는 쪽에서 볼 수 없으므로 뺀다
+        print(f"rx{rx} sent={sent[rx]} skipped={last[rx] + 1 - sent[rx]}")
 
 
 if __name__ == "__main__":

@@ -81,6 +81,7 @@ static void run_tx(void)
 #define CSI_QUEUE_LEN 32
 
 typedef struct {
+    uint32_t seq;
     int8_t rssi;
     uint8_t channel;
     uint32_t ts_us;
@@ -89,6 +90,8 @@ typedef struct {
 
 static QueueHandle_t s_csi_q;
 static uint8_t s_ap_mac[6];
+static uint8_t s_my_mac[6];
+static uint32_t s_seq;   // Wi-Fi 태스크에서만 증가
 static volatile bool s_ap_mac_ok;
 static volatile uint32_t s_q_drops;
 static esp_timer_handle_t s_reboot_timer;
@@ -98,7 +101,10 @@ static void csi_cb(void *ctx, wifi_csi_info_t *info)
 {
     if (!s_ap_mac_ok || !info || !info->buf || info->len != CSI_LEN) return;
     if (memcmp(info->mac, s_ap_mac, 6) != 0) return;   // FW-RX-03
+    // 나에게 온 유니캐스트(ping 응답)만. AP가 중계하는 브로드캐스트·멀티캐스트는 버린다
+    if (memcmp(info->dmac, s_my_mac, 6) != 0) return;
     csi_item_t it = {
+        .seq = s_seq++,   // 큐 넘침도 PC에서 seq 손실로 보이게 여기서 매긴다
         .rssi = info->rx_ctrl.rssi,
         .channel = info->rx_ctrl.channel,
         .ts_us = info->rx_ctrl.timestamp,
@@ -122,18 +128,15 @@ static void sender_task(void *arg)
     inet_pton(AF_INET, CONFIG_CSI_PC_IP, &pc.sin_addr);
 
     static char line[64 + CSI_LEN * 5];
-    uint32_t seq = 0;
     csi_item_t it;
     for (;;) {
         if (xQueueReceive(s_csi_q, &it, portMAX_DELAY) != pdTRUE) continue;
         int n = snprintf(line, sizeof line, "CSI,%d,%lu,%lu,%d,%u,%d,",
-                         CONFIG_CSI_RX_ID, (unsigned long)seq, (unsigned long)it.ts_us,
+                         CONFIG_CSI_RX_ID, (unsigned long)it.seq, (unsigned long)it.ts_us,
                          it.rssi, it.channel, CSI_LEN);
         for (int i = 0; i < CSI_LEN && n < (int)sizeof line; i++) {
             n += snprintf(line + n, sizeof line - n, i ? " %d" : "%d", it.buf[i]);
         }
-        // seq는 시도마다 올린다: 전송 실패도 PC에서 손실로 보이게
-        seq++;
         sendto(sock, line, n, 0, (struct sockaddr *)&pc, sizeof pc);
     }
 }
@@ -145,7 +148,8 @@ static void start_ping(esp_ip4_addr_t gw)
     pc.target_addr.u_addr.ip4.addr = gw.addr;
     pc.count = ESP_PING_COUNT_INFINITE;
     pc.interval_ms = 1000 / CONFIG_CSI_PING_HZ;
-    pc.timeout_ms = 1000;
+    // esp_ping은 응답이나 타임아웃까지 기다린 뒤 다음 ping을 보낸다. 길면 응답 하나 잃을 때 샘플이 크게 빈다
+    pc.timeout_ms = 2 * pc.interval_ms;
     pc.data_size = 8;
     esp_ping_handle_t h;
     ESP_ERROR_CHECK(esp_ping_new_session(&pc, NULL, &h));    // 콜백 없음: 응답 프레임의 CSI만 씀
@@ -185,6 +189,7 @@ static void rx_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         wifi_ap_record_t ap;
         if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
             memcpy(s_ap_mac, ap.bssid, 6);
+            ESP_ERROR_CHECK(esp_wifi_get_mac(WIFI_IF_STA, s_my_mac));
             s_ap_mac_ok = true;
         }
         start_csi();
