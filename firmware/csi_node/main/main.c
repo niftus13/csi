@@ -9,6 +9,7 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_system.h"
+#include "esp_mac.h"
 #include "nvs_flash.h"
 
 #if CONFIG_CSI_ROLE_RX

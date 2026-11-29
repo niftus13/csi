@@ -21,7 +21,7 @@
 
 | 분류 | ID | 파일 |
 | --- | --- | --- |
-| 펌웨어 설정 | FW-CFG | `firmware/csi_node/main/Kconfig.projbuild` (펌웨어 항목은 빌드 미확인, TEST-05) |
+| 펌웨어 설정 | FW-CFG | `firmware/csi_node/main/Kconfig.projbuild` (펌웨어 항목은 빌드 확인, 실기기 미검증) |
 | TX 펌웨어 | FW-TX | `firmware/csi_node/main/main.c` |
 | RX 펌웨어 | FW-RX | `firmware/csi_node/main/main.c` |
 | PC 처리 | PC | `pc/csi_receiver.py`, `pc/csi/` |
@@ -133,7 +133,7 @@
 | NF-05 | 감지율 | 1 m 이내 움직임 90% 이상 / 라벨 기록과 비교 | 미검증 | P1 |
 | NF-06 | 동작 분류 정확도 | 3종 70% 이상 / P2 데이터로 교차 검증 | 미착수 | P3 |
 | NF-07 | 대역폭 | RX 3대 합계 약 1.35 Mbps (RX당 약 0.45 Mbps) / 계산값. 실측 필요 | 미검증 | P0 |
-| NF-08 | 툴체인 | ESP-IDF v5.x 한 버전으로 고정 / README 명시. 기본안 v5.5.6(2026-11-29 최신 v5.x stable) 적용, README 명시. 빌드 확인 후 확정 | 진행 중 | P0 |
+| NF-08 | 툴체인 | ESP-IDF v5.x 한 버전으로 고정 / README 명시. v5.5.6(2026-11-29 최신 v5.x stable, 기본안)으로 고정, README 명시, TX/RX 빌드 확인 | 완료 | P0 |
 | NF-09 | PC 의존성 | pc/csi_receiver.py는 표준 라이브러리만 사용. tracker/는 mediapipe, opencv-python 필요 (numpy 포함). MediaPipe가 지원하는 Python 버전을 설치 전에 확인 / import 확인. 2026-11-29: PyPI mediapipe 1.2.3 휠은 py3-none-win_amd64(버전 무관 태그), 설치·import 미확인 | 결정 필요 (일부 결정) | P0 |
 | NF-10 | 실행 환경 | 수신기는 Windows Python에서 실행 (WSL2 NAT는 외부 UDP를 받지 못함) / README 명시 | 완료 | P0 |
 | NF-11 | 보안 | WPA2 사용. 기본 비밀번호는 실험용이며, 외부망과 연결하지 않는다 / 설정 확인 | 구현 | P0 |
@@ -146,5 +146,5 @@
 | TEST-02 | 감지기 합성 데이터 테스트 (정지 오탐, 움직임 감지) | PC-06, PC-07 | 완료 | P1 | --selftest |
 | TEST-03 | UDP 루프백 테스트: 가짜 RX → 수신기 → Unity 포트 | PC-01, PC-05, PC-12 | 완료 | P0 | pc/tests/test_loopback.py |
 | TEST-04 | 손실 카운트 테스트 (seq 건너뜀) | PC-04 | 완료 | P0 | pc/tests/test_loss.py |
-| TEST-05 | 펌웨어 빌드 (TX, RX 각각) | FW-* | 진행 중 | P0 | 2026-11-29: ESP-IDF v5.5.6 소스와 esp32 툴체인·cmake·ninja는 ~/.espressif에 설치. Python 환경은 python3-venv(apt, sudo 필요)가 없어 미설치 → 빌드 아직 못 함 |
+| TEST-05 | 펌웨어 빌드 (TX, RX 각각) | FW-* | 완료 | P0 | 2026-11-29: ESP-IDF v5.5.6, esp32 타깃. build_rx(sdkconfig.defaults), build_tx(+sdkconfig.tx) 모두 성공, main.c 경고 없음. 명령은 README §2 |
 | TEST-06 | 실기기 P0 검증: RX1 단독 1분, 이어서 RX 3대 동시 1분 수신. RX별로 NF-01과 NF-02 측정 | G0 | 미착수 | P0 | 보드 미연결 |

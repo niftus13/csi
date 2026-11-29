@@ -263,7 +263,7 @@ CSI,<rx_id>,<seq>,<timestamp_us>,<rssi>,<channel>,<len>,<b0> <b1> ... <b(len-1)>
 | --- | --- |
 | 메인 트래커 | 결정됨: 카메라 + MediaPipe Pose (2026-11-29) |
 | 보드 구성 | 결정됨: 보유한 ESP32-WROOM-32E 4대로 TX 1 + RX 3 구성 (2026-11-29) |
-| ESP-IDF 버전 | 기본안 적용: v5.5.6 (2026-11-29 최신 v5.x stable). TX/RX 빌드 확인 후 확정 |
+| ESP-IDF 버전 | 결정됨: v5.5.6 (2026-11-29 최신 v5.x stable, 기본안). TX/RX 빌드 확인 |
 | 수신기에 numpy 허용 | 결정 필요 (`tracker/`는 이미 필요) |
 
 ## 9. 저장소 구조
