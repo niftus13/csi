@@ -79,3 +79,11 @@ python pc\csi_receiver.py --selftest      # 하드웨어 없이 검증
 python3 pc/csi_receiver.py --selftest          # TEST-01, TEST-02
 python3 -m unittest discover -s pc/tests -v    # TEST-03, TEST-04
 ```
+
+보드 없이 수신기 확인 (RX 3대 시뮬레이션, 터미널 3개):
+
+```bash
+python3 pc/csi_receiver.py --calib 5 --log data/sim_test.csv
+python3 pc/tools/unity_listen.py --duration 65
+python3 pc/tools/fake_rx.py --rx 3 --rate 100 --duration 60 --motion 20-30:0 --motion 40-50 --loss 0.02
+```
