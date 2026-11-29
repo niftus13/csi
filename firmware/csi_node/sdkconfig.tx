@@ -1,0 +1,2 @@
+# TX 빌드용 덧씌우기. sdkconfig.defaults 뒤에 적용 (README 참고)
+CONFIG_CSI_ROLE_TX=y

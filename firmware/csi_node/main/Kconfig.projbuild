@@ -1,0 +1,57 @@
+menu "CSI Node Config"
+
+    choice CSI_NODE_ROLE
+        prompt "Node role"
+        default CSI_ROLE_RX
+        help
+            TX: soft-AP 신호원. RX: AP에 접속해 ping 응답의 CSI를 PC로 보냄.
+
+        config CSI_ROLE_TX
+            bool "TX (soft-AP)"
+        config CSI_ROLE_RX
+            bool "RX (CSI 수집)"
+    endchoice
+
+    config CSI_AP_SSID
+        string "AP SSID"
+        default "CSI_AP"
+
+    config CSI_AP_PASSWORD
+        string "AP password"
+        default "123456789"
+        help
+            WPA2, 8자 이상. 실험용 기본값이며 외부망과 연결하지 않는다.
+
+    config CSI_WIFI_CHANNEL
+        int "Fixed Wi-Fi channel"
+        range 1 13
+        default 6
+
+    config CSI_PC_IP
+        string "PC IP"
+        depends on CSI_ROLE_RX
+        default "192.168.4.2"
+
+    config CSI_PC_PORT
+        int "PC UDP port"
+        depends on CSI_ROLE_RX
+        range 1 65535
+        default 5005
+
+    config CSI_RX_ID
+        int "RX id"
+        depends on CSI_ROLE_RX
+        range 0 255
+        default 1
+        help
+            보드마다 다르게. RX1~3에 0/1/2.
+
+    config CSI_PING_HZ
+        int "Ping rate (Hz)"
+        depends on CSI_ROLE_RX
+        range 1 200
+        default 100
+        help
+            CSI 샘플링 속도를 정한다.
+
+endmenu

@@ -1,0 +1,6 @@
+# 공통 설정. RX가 기본 역할 (DESIGN.md §6.4)
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+# ping 10 ms 간격을 정확히 내기 위해 1 kHz tick
+CONFIG_FREERTOS_HZ=1000
+CONFIG_CSI_ROLE_RX=y
