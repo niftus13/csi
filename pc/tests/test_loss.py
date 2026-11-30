@@ -30,6 +30,15 @@ class LossTest(unittest.TestCase):
     def test_duplicate_not_counted(self):
         self.assertEqual(self.feed([0, 1, 1, 2]), (4, 0))
 
+    def test_early_reboot_keeps_previous_loss(self):
+        # seq가 REORDER(32)보다 작을 때 재부팅해도 앞의 손실 3(2, 3, 4)이 줄면 안 된다.
+        # 재부팅 뒤 seq가 2~4에 닿으면 늦게 온 패킷과 구분할 수 없다 (LossCounter shortcut)
+        self.assertEqual(self.feed([0, 1, 5, 6, 7, 8, 9, 10, 0, 1]), (10, 3))
+
+    def test_old_duplicate_does_not_cancel_real_loss(self):
+        # 1은 늦게 온 것(손실 4 -> 3), 두 번째 1은 중복이라 손실 3 유지
+        self.assertEqual(self.feed([0, 5, 1, 1]), (4, 3))
+
 
 if __name__ == "__main__":
     unittest.main()

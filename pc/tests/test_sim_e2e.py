@@ -1,6 +1,6 @@
 """시뮬레이터 E2E: fake_rx(RX 2대, 손실, RX0만 움직임) -> 수신기 -> Unity 포트 + CSV.
 
-손실 카운트(PC-04)가 주입한 값과 같은지, CSV 줄 수(PC-05), RX별 정지/움직임 판정(PC-06/07),
+수신기가 출력한 손실 카운트(PC-04)가 주입한 값과 같은지, CSV 줄 수(PC-05), RX별 정지/움직임 판정(PC-06/07),
 Unity JSON 도착(PC-12)을 한 번에 본다. 약 8초.
 """
 import json
@@ -50,14 +50,24 @@ class SimE2ETest(unittest.TestCase):
                 except socket.timeout:
                     pass
             out = fake.communicate()[0]
+            fake_stats = {int(rx): (int(s), int(k))
+                          for rx, s, k in re.findall(r"rx(\d) sent=(\d+) skipped=(\d+)", out)}
+            # 수신기의 1초 상태 줄 중 모든 패킷이 반영된 줄에서 lost를 읽는다 (PC-04)
+            recv_lost = {}
+            deadline = time.time() + 3
+            while not recv_lost and time.time() < deadline:
+                st = {int(r): (int(p), int(n))
+                      for r, p, n in re.findall(r"rx(\d) pkts=(\d+) lost=(\d+)", recv.stdout.readline())}
+                if fake_stats and all(st.get(rx, (0, 0))[0] == sent for rx, (sent, _) in fake_stats.items()):
+                    recv_lost = {rx: n for rx, (_, n) in st.items()}
         finally:
             recv.terminate()
             recv.wait(5)
             recv.stdout.close()
             unity.close()
 
-        fake_stats = {int(rx): (int(s), int(k)) for rx, s, k in re.findall(r"rx(\d) sent=(\d+) skipped=(\d+)", out)}
         self.assertEqual(set(fake_stats), {0, 1})
+        self.assertEqual(recv_lost, {rx: k for rx, (_, k) in fake_stats.items()}, "수신기 lost = 주입한 건너뜀")
 
         with open(log) as f:
             rows = [r.split(",") for r in f.read().splitlines()]

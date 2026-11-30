@@ -40,20 +40,32 @@ REORDER = 32  # seq가 이만큼 안쪽으로 줄면 늦게 온 패킷, 더 줄�
 
 
 class LossCounter:
-    """RX별 seq 간격으로 손실을 센다 (PC-04). 조금 줄면 늦게 도착, 크게 줄면 재부팅으로 보고 다시 시작."""
+    """RX별 seq 간격으로 손실을 센다 (PC-04). 손실로 센 seq가 늦게 오면 되돌리고, 크게 줄면 재부팅으로 보고 다시 시작."""
 
     def __init__(self):
         self.pkts = 0
         self.lost = 0
         self.last = None
+        self.missing = set()  # 최근 REORDER 안에서 손실로 센 seq
 
     def update(self, seq):
         self.pkts += 1
-        if self.last is not None and seq > self.last:
-            self.lost += seq - self.last - 1
-        elif self.last is not None and self.last - REORDER < seq < self.last:
-            self.lost = max(0, self.lost - 1)  # 앞에서 손실로 센 패킷이 늦게 옴
-            return
+        last = self.last
+        if last is not None and seq <= last:
+            if seq in self.missing:  # 앞에서 손실로 센 패킷이 늦게 옴
+                self.missing.discard(seq)
+                self.lost -= 1
+                return
+            if seq > last - REORDER:
+                # 중복. shortcut: last < REORDER일 때의 재부팅도 여기로 와서 seq가 last를 넘을 때까지 손실을 안 세고,
+                # 재부팅 seq가 missing에 닿으면 늦게 온 것으로 본다. 접속 0.3 s 안에 끊겨야 생긴다.
+                # 잦아지면 재부팅 표시(예: ts_us 감소)로 구분
+                return
+            self.missing.clear()  # 재부팅: seq가 0부터 다시
+        elif last is not None and seq > last + 1:
+            self.lost += seq - last - 1
+            self.missing = {s for s in self.missing if s > seq - REORDER}
+            self.missing.update(range(max(last + 1, seq - REORDER), seq))
         self.last = seq
 
 

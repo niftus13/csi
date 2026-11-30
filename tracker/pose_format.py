@@ -19,7 +19,7 @@ def vis_mean(vis):
 
 def make_msg(seq, t, t_out, world, image, threshold):
     """world: [[x,y,z,vis]]*33, image: [[u,v,vis]]*33. 사람이 없으면 둘 다 []."""
-    present = len(world) == N_JOINTS
+    present = len(world) == N_JOINTS and len(image) == N_JOINTS  # 하나라도 모자라면 CSV 열이 어긋남
     vm = vis_mean([w[3] for w in world]) if present else 0.0
     return {
         "type": "pose", "seq": seq, "t": t, "t_out": t_out,

@@ -26,7 +26,7 @@
 | RX 펌웨어 | FW-RX | `firmware/csi_node/main/main.c` |
 | PC 처리 | PC | `pc/csi_receiver.py`, `pc/csi/` |
 | Unity | UN | `unity/` (미착수) |
-| 메인 트래커 | TR | `tracker/` (미착수) |
+| 메인 트래커 | TR | `tracker/` |
 | 비기능 | NF | 전체 |
 | 하드웨어 | HW | - |
 | 검증 | TEST | `pc/csi_receiver.py --selftest`, `pc/tests/` |
@@ -80,7 +80,7 @@
 | PC-01 | UDP 5005에서 여러 RX의 패킷을 함께 받는다 | 완료 | P0 | 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py): RX 3대 동시 |
 | PC-02 | 패킷을 파싱하고, 형식이나 길이가 맞지 않으면 버린다 | 완료 | P0 | |
 | PC-03 | 모든 패킷에 PC 수신 시각을 붙인다 | 완료 | P0 | |
-| PC-04 | RX별 seq 간격으로 손실 수를 센다 | 완료 | P0 | TEST-04. 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py): lost가 주입한 건너뜀 수와 RX마다 일치 |
+| PC-04 | RX별 seq 간격으로 손실 수를 센다 | 완료 | P0 | TEST-04. 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py): lost가 주입한 건너뜀 수와 RX마다 일치. 2026-11-30부터 e2e가 수신기 출력 lost를 직접 비교(이전엔 CSV seq로 계산). 손실로 센 seq만 늦게 온 것으로 되돌림, seq < 32에서 재부팅하면 일부 미집계 |
 | PC-05 | --log로 CSV를 저장한다. 줄 단위로 써서 강제 종료해도 데이터를 잃지 않는다 | 완료 | P0 | 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py): 줄 수 = 보낸 패킷 수, 68열 |
 | PC-06 | 진폭 변동계수(std/mean) 기반으로 움직임 점수를 계산한다 | 완료 | P1 | 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py). 패킷당 5.2 ms→0.18 ms로 고침(이전엔 RX 3대×100 Hz에서 11% 유실) |
 | PC-07 | RX마다 따로 calibration한다. 설정 시간과 점수 2×window개를 모두 채워야 끝난다 | 완료 | P1 | 시뮬레이터 검증(2026-11-29, pc/tools/fake_rx.py, test_sim_e2e.py): RX별 기준값 따로 |
@@ -106,11 +106,11 @@
 | ID | 요구사항 | 상태 | 단계 | 비고 |
 | --- | --- | --- | --- | --- |
 | TR-01 | 메인 트래커는 웹캠 + MediaPipe Pose로 한다 (2026-11-29 결정). 이유: Windows PC의 Python만으로 동작하고, Wi-Fi 데이터와 같은 PC 시계를 쓴다 | 결정됨 | P5 | |
-| TR-02 | 웹캠 프레임마다 관절 33개(world 좌표, visibility 포함)를 추출하고 PC 수신 시각을 붙인다 | 미착수 | P5 | |
+| TR-02 | 웹캠 프레임마다 관절 33개(world 좌표, visibility 포함)를 추출하고 PC 수신 시각을 붙인다 | 구현 | P5 | tracker/pose_tracker.py. Windows·카메라 실행 미확인 (2026-11-30) |
 | TR-03 | 관절 visibility가 낮은 구간(가려짐)에서는 Wi-Fi 움직임 상태로 캐릭터 상태를 유지한다 | 미착수 | P5 | |
 | TR-04 | 관절 데이터를 CSI 처리부와 같은 프로세스 또는 로컬 UDP로 합친다. 형식은 P5 착수 시 DESIGN.md §6에 추가한다 | 미착수 | P5 | |
 | TR-05 | 카메라는 1.5 m 공간 밖에 두고, 전신이 화면에 들어오게 배치한다 (대략 2.5~3 m 거리) | 미착수 | P5 | |
-| TR-06 | 카메라 입력은 OpenCV VideoCapture가 받는 소스로 지정한다: 장치 번호(USB 웹캠, 폰 웹캠 앱의 가상 카메라) 또는 스트림 URL. 전용 웹캠과 스마트폰을 코드 변경 없이 바꿔 쓸 수 있어야 한다 | 미착수 | P5 | DroidCam·Camo·EpocCam은 가상 웹캠을 만들어 장치 번호로 받음. DroidCam Wi-Fi URL은 TR-07 때문에 안 씀. USB 모드 `http://127.0.0.1:4747/video`, 장치 번호·백엔드(MSMF/DSHOW)는 미확인. RESEARCH.md §1 |
+| TR-06 | 카메라 입력은 OpenCV VideoCapture가 받는 소스로 지정한다: 장치 번호(USB 웹캠, 폰 웹캠 앱의 가상 카메라) 또는 스트림 URL. 전용 웹캠과 스마트폰을 코드 변경 없이 바꿔 쓸 수 있어야 한다 | 구현 | P5 | `--source`, `--backend` (tracker/pose_tracker.py), Windows 실행 미확인 (2026-11-30). DroidCam·Camo·EpocCam은 가상 웹캠을 만들어 장치 번호로 받음. DroidCam Wi-Fi URL은 TR-07 때문에 안 씀. USB 모드 `http://127.0.0.1:4747/video`, 장치 번호·백엔드(MSMF/DSHOW)는 미확인. RESEARCH.md §1 |
 | TR-07 | 스마트폰 카메라 영상은 USB로 PC에 보낸다. CSI_AP Wi-Fi로 영상을 보내면 안 된다. 수 Mbps 영상이 ESP32 AP의 전파 시간을 차지해 CSI 손실과 지터가 커진다 | 미착수 | P5 | USB 가능: DroidCam(갤럭시 USB 디버깅/ADB, 아이폰 'Apple 장치' 앱 또는 iTunes), Camo, EpocCam(아이폰만). Windows 11 '휴대폰과 연결'은 무선으로 알려져 있어 충돌 가능. RESEARCH.md §1 |
 
 ## Unity (UN)

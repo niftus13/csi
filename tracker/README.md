@@ -1,4 +1,4 @@
-# tracker/ (P5, 미착수)
+# tracker/ (P5, 구현, Windows 실행 미확인)
 
 카메라 + MediaPipe Pose 트래커 자리. 관절 33개를 UDP 127.0.0.1:5006으로 보냅니다 (PIPELINE.md §6).
 

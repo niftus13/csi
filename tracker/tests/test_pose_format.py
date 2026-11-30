@@ -27,6 +27,12 @@ class PoseFormatTest(unittest.TestCase):
         m = make_msg(1, 1.0, 1.0, [], [], threshold=0.5)
         self.assertEqual((m["ok"], m["world"], m["image"]), (False, [], []))
 
+    def test_msg_with_missing_image_is_not_present(self):
+        world, _ = joints(0.9)
+        m = make_msg(1, 1.0, 1.0, world, [], threshold=0.5)
+        self.assertEqual((m["ok"], m["world"]), (False, []))
+        self.assertEqual(len(csv_row(m)), len(csv_header()))
+
     def test_csv_row_length_matches_header_with_and_without_person(self):
         n = len(csv_header())
         self.assertEqual(n, 4 + 6 * N_JOINTS)
