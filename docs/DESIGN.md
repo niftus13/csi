@@ -264,7 +264,10 @@ CSI,<rx_id>,<seq>,<timestamp_us>,<rssi>,<channel>,<len>,<b0> <b1> ... <b(len-1)>
 | 메인 트래커 | 결정됨: 카메라 + MediaPipe Pose (2026-11-29) |
 | 보드 구성 | 결정됨: 보유한 ESP32-WROOM-32E 4대로 TX 1 + RX 3 구성 (2026-11-29) |
 | ESP-IDF 버전 | 결정됨: v5.5.6 (2026-11-29 최신 v5.x stable, 기본안). TX/RX 빌드 확인 |
-| 수신기에 numpy 허용 | 결정 필요 (`tracker/`는 이미 필요) |
+| 수신기에 numpy 허용 | 결정 필요 (`tracker/`는 이미 필요). 2026-11-30: M5.0에서 정하기로 함. 그 전까지 표준 라이브러리만 (MILESTONES.md 결정 8) |
+| 트래커 결합 위치 | 결정됨: 수신기가 UDP 5006을 같은 루프에서 select로 읽음 (PIPELINE.md §3.3). 결합 메시지 형식은 M8.1에서 §6에 추가 (2026-11-30, MILESTONES.md 결정 11) |
+| Unity 프로젝트 | 결정됨: `unity/` 안, Unity 6 LTS 추천, M6.1에서 설치 버전으로 고정 (2026-11-30, MILESTONES.md 결정 10) |
+| Windows 세션 데이터 위치 | 결정됨: Windows에서 WSL 저장소 경로(`\\wsl.localhost\...`)로 실행해 저장소 `data/`에 바로 기록. M0.4에서 확인 (2026-11-30, MILESTONES.md 결정 3) |
 
 ## 9. 저장소 구조
 

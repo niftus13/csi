@@ -70,6 +70,8 @@ python pc\csi_receiver.py --log data.csv  # CSV 기록 (DESIGN.md §6.2)
 python pc\csi_receiver.py --selftest      # 하드웨어 없이 검증
 ```
 
+세션 데이터가 WSL 저장소의 `data/`에 바로 쌓이도록 Windows에서는 WSL 경로(`\\wsl.localhost\<배포판>\home\ubuntu\workspace\csi`)로 이동해 실행합니다 (MILESTONES.md 결정 3).
+
 처음 5초(`--calib`)는 빈 방에서 calibration합니다. Windows 방화벽이 UDP 5005를 묻으면 허용합니다.
 수신 확인만 하려면 `nc -ul 5005`도 됩니다 (ASCII 한 줄 형식).
 

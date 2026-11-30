@@ -18,5 +18,5 @@ description: 실제 보드나 카메라로 측정·기록하는 세션(M1 첫 �
 3. 세션 폴더: `data/<YYYY-MM-DD_HHMM>_sNN/`에 raw.csv, session.json(배치, 채널, ping Hz, 펌웨어 커밋, 메모), 필요하면 labels.csv (PIPELINE.md §5). PC-17 구현 전이면 `--log`로 CSV를 남긴다.
 4. 실행 명령을 순서대로 준다 (Windows PowerShell). 빈 방 calibration 동안 사람이 공간 밖에 있어야 한다는 것을 알린다.
 5. 결과 분석: 사용자가 준 출력이나 CSV로 RX별 pkts/s, lost %, bad 수, (M3) 오탐률·감지율을 계산한다. 원본 몇 줄로 buf 서브캐리어 0~1, ±27~±32 값을 확인한다 (PIPELINE.md §2.3, M1).
-6. 기록: REQUIREMENTS.md 상태를 "완료" 또는 실패로 고치고 비고에 날짜·수치·세션 폴더를 쓴다. 기준 미달이면 상태를 올리지 않고 원인 후보를 적는다. MILESTONES.md 상태도 고친다.
+6. 기록: REQUIREMENTS.md 상태를 "완료" 또는 실패로 고치고 비고에 날짜·수치·세션 폴더를 쓴다. 기준 미달이면 상태를 올리지 않고 원인 후보를 적는다. MILESTONES.md 해당 세부 단계(M1.2 등)의 상태도 고친다.
 7. 보고: 측정값, 기준 대비 통과·실패, 다음 세션에서 바꿀 것. 사용자가 실행하지 않은 단계는 확인하지 않은 것으로 적는다.

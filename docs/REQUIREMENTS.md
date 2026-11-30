@@ -108,7 +108,7 @@
 | TR-01 | 메인 트래커는 웹캠 + MediaPipe Pose로 한다 (2026-11-29 결정). 이유: Windows PC의 Python만으로 동작하고, Wi-Fi 데이터와 같은 PC 시계를 쓴다 | 결정됨 | P5 | |
 | TR-02 | 웹캠 프레임마다 관절 33개(world 좌표, visibility 포함)를 추출하고 PC 수신 시각을 붙인다 | 구현 | P5 | tracker/pose_tracker.py. Windows·카메라 실행 미확인 (2026-11-30) |
 | TR-03 | 관절 visibility가 낮은 구간(가려짐)에서는 Wi-Fi 움직임 상태로 캐릭터 상태를 유지한다 | 미착수 | P5 | |
-| TR-04 | 관절 데이터를 CSI 처리부와 같은 프로세스 또는 로컬 UDP로 합친다. 형식은 P5 착수 시 DESIGN.md §6에 추가한다 | 미착수 | P5 | |
+| TR-04 | 관절 데이터를 CSI 처리부와 같은 프로세스 또는 로컬 UDP로 합친다. 형식은 P5 착수 시 DESIGN.md §6에 추가한다 | 미착수 | P5 | 2026-11-30: 로컬 UDP 5006을 수신기 루프에서 select로 받기로 함 (DESIGN.md §8). 형식은 M8.1 |
 | TR-05 | 카메라는 1.5 m 공간 밖에 두고, 전신이 화면에 들어오게 배치한다 (대략 2.5~3 m 거리) | 미착수 | P5 | |
 | TR-06 | 카메라 입력은 OpenCV VideoCapture가 받는 소스로 지정한다: 장치 번호(USB 웹캠, 폰 웹캠 앱의 가상 카메라) 또는 스트림 URL. 전용 웹캠과 스마트폰을 코드 변경 없이 바꿔 쓸 수 있어야 한다 | 구현 | P5 | `--source`, `--backend` (tracker/pose_tracker.py), Windows 실행 미확인 (2026-11-30). DroidCam·Camo·EpocCam은 가상 웹캠을 만들어 장치 번호로 받음. DroidCam Wi-Fi URL은 TR-07 때문에 안 씀. USB 모드 `http://127.0.0.1:4747/video`, 장치 번호·백엔드(MSMF/DSHOW)는 미확인. RESEARCH.md §1 |
 | TR-07 | 스마트폰 카메라 영상은 USB로 PC에 보낸다. CSI_AP Wi-Fi로 영상을 보내면 안 된다. 수 Mbps 영상이 ESP32 AP의 전파 시간을 차지해 CSI 손실과 지터가 커진다 | 미착수 | P5 | USB 가능: DroidCam(갤럭시 USB 디버깅/ADB, 아이폰 'Apple 장치' 앱 또는 iTunes), Camo, EpocCam(아이폰만). Windows 11 '휴대폰과 연결'은 무선으로 알려져 있어 충돌 가능. RESEARCH.md §1 |
@@ -130,11 +130,11 @@
 | NF-02 | 패킷 손실 | 5% 미만, 1분 연속, RX 3대 동시 동작에서 RX마다 측정 / 수신기 lost 카운트. 시뮬레이터에서 주입 2.0~2.2%, 수신기 lost 일치 (실기기 아님) | 미검증 | P0 |
 | NF-03 | 지연 | ESP32 → Unity 100 ms 미만 / 타임스탬프 비교 | 미검증 | P4 |
 | NF-04 | 오탐 | 빈 방에서 1% 미만 / 빈 방 5분 기록 | 미검증 | P1 |
-| NF-05 | 감지율 | 1 m 이내 움직임 90% 이상 / 라벨 기록과 비교 | 미검증 | P1 |
+| NF-05 | 감지율 | 1 m 이내 움직임 90% 이상 / 라벨 기록과 비교. 2026-11-30: M3에서는 측정 순서 시각표(session.json)를 정답 구간으로 씀 (MILESTONES.md M3.6) | 미검증 | P1 |
 | NF-06 | 동작 분류 정확도 | 3종 70% 이상 / P2 데이터로 교차 검증 | 미착수 | P3 |
 | NF-07 | 대역폭 | RX 3대 합계 약 1.35 Mbps (RX당 약 0.45 Mbps) / 계산값. 실측 필요 | 미검증 | P0 |
 | NF-08 | 툴체인 | ESP-IDF v5.x 한 버전으로 고정 / README 명시. v5.5.6(2026-11-29 최신 v5.x stable, 기본안)으로 고정, README 명시, TX/RX 빌드 확인 | 완료 | P0 |
-| NF-09 | PC 의존성 | pc/csi_receiver.py는 표준 라이브러리만 사용. tracker/는 mediapipe, opencv-python 필요 (numpy 포함). MediaPipe가 지원하는 Python 버전을 설치 전에 확인 / import 확인. 2026-11-29: PyPI mediapipe 1.2.3 휠은 py3-none-win_amd64(버전 무관 태그), 설치·import 미확인 | 결정 필요 (일부 결정) | P0 |
+| NF-09 | PC 의존성 | pc/csi_receiver.py는 표준 라이브러리만 사용. tracker/는 mediapipe, opencv-python 필요 (numpy 포함). MediaPipe가 지원하는 Python 버전을 설치 전에 확인 / import 확인. 2026-11-29: PyPI mediapipe 1.2.3 휠은 py3-none-win_amd64(버전 무관 태그), 설치·import 미확인. 2026-11-30: 수신기 numpy는 M5.0에서 결정 | 결정 필요 (일부 결정) | P0 |
 | NF-10 | 실행 환경 | 수신기는 Windows Python에서 실행 (WSL2 NAT는 외부 UDP를 받지 못함) / README 명시 | 완료 | P0 |
 | NF-11 | 보안 | WPA2 사용. 기본 비밀번호는 실험용이며, 외부망과 연결하지 않는다 / 설정 확인 | 구현 | P0 |
 
