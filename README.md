@@ -80,6 +80,9 @@ python3 pc/csi_receiver.py --selftest          # TEST-01, TEST-02
 python3 -m unittest discover -s pc/tests -v    # TEST-03, TEST-04
 ```
 
+한 번에: `scripts/check.sh` (위 두 개 + `tracker/tests`), 펌웨어 빌드까지 `scripts/check.sh --firmware`.
+Claude Code 하네스(지침 `CLAUDE.md`, Skill·Agent·Stop 훅 `.claude/`)도 이 스크립트를 씁니다.
+
 보드 없이 수신기 확인 (RX 3대 시뮬레이션, 터미널 3개):
 
 ```bash

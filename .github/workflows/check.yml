@@ -1,0 +1,17 @@
+name: check
+on: [push, pull_request]
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: scripts/check.sh
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    steps:
+      - uses: actions/checkout@v4
+      - run: IDF_PATH=/opt/esp/idf bash scripts/check.sh --firmware
