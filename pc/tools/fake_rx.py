@@ -36,11 +36,12 @@ def parse_motion(spec):
     return float(a), float(b), int(rx) if rx else None
 
 
-def frame(rnd, base, moving):
-    # 움직임: 서브캐리어마다 크게 흔들리는 배율. 정지: ±1 양자화 노이즈만
+def frame(rnd, base, moving, el=0.0, phase=None):
+    # 움직임: 서브캐리어마다 1 Hz로 천천히 바뀌는 배율 0.6~1.4. 실제 움직임처럼 패킷끼리 이어져야
+    # 자기상관 점수(csi_receiver Detector "autocorr")가 잡는다. 정지: ±1 양자화 노이즈만
     vals = []
     for i in range(0, 128, 2):
-        g = rnd.uniform(0.6, 1.4) if moving else 1.0
+        g = 1 + 0.4 * math.sin(2 * math.pi * el + phase[i // 2]) if moving else 1.0
         for v in base[i:i + 2]:
             x = v * g + (rnd.randint(-1, 1) if v else 0)
             vals.append(max(-128, min(127, round(x))))
@@ -63,6 +64,7 @@ def main(argv=None):
     motion = [parse_motion(m) for m in args.motion]
     rxs = range(args.rx)
     base = {rx: base_csi(rnd) for rx in rxs}
+    phase = {rx: [rnd.uniform(0, 2 * math.pi) for _ in range(64)] for rx in rxs}
     seq = dict.fromkeys(rxs, 0)
     sent = dict.fromkeys(rxs, 0)
     last = dict.fromkeys(rxs, -1)
@@ -77,7 +79,7 @@ def main(argv=None):
             seq[rx] += 1
             if rnd.random() < args.loss:
                 continue
-            line = make_line(rx, s, frame(rnd, base[rx], moving), ts=int(el * 1e6) & 0xFFFFFFFF, rssi=-40 - rx)
+            line = make_line(rx, s, frame(rnd, base[rx], moving, el, phase[rx]), ts=int(el * 1e6) & 0xFFFFFFFF, rssi=-40 - rx)
             sock.sendto(line.encode(), dst)
             sent[rx] += 1
             last[rx] = s

@@ -1,7 +1,8 @@
 """시뮬레이터 E2E: fake_rx(RX 2대, 손실, RX0만 움직임) -> 수신기 -> Unity 포트 + CSV.
 
 수신기가 출력한 손실 카운트(PC-04)가 주입한 값과 같은지, CSV 줄 수(PC-05), RX별 정지/움직임 판정(PC-06/07),
-Unity JSON 도착(PC-12)을 한 번에 본다. 약 8초.
+Unity JSON 도착(PC-12)을 한 번에 본다. 약 11초.
+calibration은 CLI 기본값 5 s. 1 s면 기준값이 시드에 따라 흔들려 정지 오탐이 났다 (2026-12-07).
 """
 import json
 import os
@@ -34,17 +35,17 @@ class SimE2ETest(unittest.TestCase):
         log = os.path.join(tempfile.mkdtemp(), "sim.csv")
         recv = subprocess.Popen(
             [sys.executable, os.path.join(PC, "csi_receiver.py"), "--host", "127.0.0.1",
-             "--port", str(csi_port), "--unity-port", str(unity_port), "--calib", "1", "--log", log],
+             "--port", str(csi_port), "--unity-port", str(unity_port), "--calib", "5", "--log", log],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         try:
             recv.stdout.readline()  # bind 완료
             t0 = time.time()
             fake = subprocess.Popen(
                 [sys.executable, os.path.join(PC, "tools", "fake_rx.py"), "--port", str(csi_port),
-                 "--rx", "2", "--duration", "6", "--motion", "4-6:0", "--loss", "0.05", "--seed", "3"],
+                 "--rx", "2", "--duration", "10", "--motion", "8-10:0", "--loss", "0.05", "--seed", "3"],
                 stdout=subprocess.PIPE, text=True)
             msgs = []
-            while fake.poll() is None or time.time() - t0 < 6.5:
+            while fake.poll() is None or time.time() - t0 < 10.5:
                 try:
                     msgs.append(json.loads(unity.recv(4096)))
                 except socket.timeout:
@@ -83,9 +84,9 @@ class SimE2ETest(unittest.TestCase):
             self.assertTrue(sel, f"rx{rx} {a}-{b}s 메시지 없음")
             return sum(sel) / len(sel)
 
-        self.assertLess(rate(0, 2.5, 4.0), 0.05, "rx0 정지 구간 오탐")
-        self.assertGreater(rate(0, 4.6, 6.0), 0.9, "rx0 움직임 감지")
-        self.assertLess(rate(1, 2.5, 6.0), 0.05, "rx1은 계속 정지")
+        self.assertLess(rate(0, 6.0, 8.0), 0.05, "rx0 정지 구간 오탐")
+        self.assertGreater(rate(0, 8.6, 10.0), 0.9, "rx0 움직임 감지")
+        self.assertLess(rate(1, 6.0, 10.0), 0.05, "rx1은 계속 정지")
 
 
 if __name__ == "__main__":

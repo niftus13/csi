@@ -211,7 +211,7 @@ CSI,<rx_id>,<seq>,<timestamp_us>,<rssi>,<channel>,<len>,<b0> <b1> ... <b(len-1)>
 | --- | --- | --- |
 | rx | int | RX 보드 번호 |
 | t | float | PC 시각 (Unix time, 초) |
-| score | float | 움직임 점수 (진폭 변동계수 평균) |
+| score | float | 움직임 점수. 기본(`--score autocorr`)은 패킷별 서브캐리어 간 변동계수의 lag-1 자기상관(-1~1), `--score cv`는 서브캐리어별 시간축 변동계수 평균 |
 | motion | bool | 점수가 calibration 기준값을 넘으면 true |
 
 동작 분류 메시지 (P3, 10 Hz):
@@ -242,6 +242,8 @@ CSI,<rx_id>,<seq>,<timestamp_us>,<rssi>,<channel>,<len>,<b0> <b1> ... <b(len-1)>
 | --window | 50 | 점수 계산 창 크기(패킷 수). 100 Hz에서 0.5초 |
 | --k | 3.0 | 기준값 = calibration 평균 + k × 표준편차 |
 | --calib | 5.0 | calibration 시간(초). 10초로 늘릴 예정 |
+| --score | autocorr | 점수 방식. `autocorr`: 패킷마다 고정 마스크 51개의 std/mean, 창 안에서 lag-1 자기상관. `cv`: 이전 방식 |
+| --gain-norm / --no-gain-norm | 켬 | `cv` 점수에서 패킷별 이득 정규화 (PC-22). `autocorr`는 원래 이득에 불변이라 영향 없음 |
 | --log | 없음 | CSV 저장 경로 |
 | --selftest | - | 하드웨어 없이 파서와 감지기 검증 |
 
